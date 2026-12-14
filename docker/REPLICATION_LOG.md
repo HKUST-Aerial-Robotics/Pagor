@@ -118,9 +118,10 @@ Default demo (`DOWNSAMPLE=100`, 478 pairs): 91.5/92.2/92.9/71.4/86.2 %, overall 
 
 ## How to reproduce
 
+Run these commands from the root of your Pagor checkout containing this Dockerfile.
+To validate the contribution before merge, check out the PR branch first.
+
 ```
-git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/HKUST-Aerial-Robotics__Pagor.git
-cd HKUST-Aerial-Robotics__Pagor
 docker build --progress=plain -t osrr/hkust-aerial-robotics__pagor:demo .
 # authors' SalsaNext labels + calib + poses (107 MB); the cookie jar is needed for the OneDrive redirect
 curl -L -c cj.txt -b cj.txt -o kitti_labels.zip \

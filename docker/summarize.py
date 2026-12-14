@@ -6,6 +6,7 @@ import re
 ap = argparse.ArgumentParser()
 ap.add_argument('log')
 ap.add_argument('--min-succ', type=float, default=0.5)
+ap.add_argument('--seqs', nargs='+', type=int, required=True, help='expected sequence IDs')
 a = ap.parse_args()
 
 pair_re = re.compile(r'seq: (\d+) hard, (\d+)/(\d+), .*reg_time: ([\d.]+)ms.*, s: (\d), s_v: (\d)')
@@ -27,7 +28,12 @@ print('[demo] seq  pairs  success  upper_bound  mean_reg_ms')
 for seq, d in sorted(seqs.items()):
     print('[demo] %02d  %4d/%-4d  %.3f  %.3f  %.0f' % (seq, d['n'], d['planned'], d['succ'] / d['n'],
                                                       d['upper'] / d['n'], d['reg_time']))
-complete = total > 0 and all(d['n'] == d['planned'] for d in seqs.values())
+expected = set(a.seqs)
+observed = set(seqs)
+for name, ids in (('missing', expected - observed), ('unexpected', observed - expected)):
+    if ids:
+        print('[demo] %s sequences: %s' % (name, ' '.join('%02d' % seq for seq in sorted(ids))))
+complete = observed == expected and all(d['n'] == d['planned'] for d in seqs.values())
 rate = succ / total if total else 0.0
 print('[demo] overall: %d/%d pairs registered within RE<5deg, TE<2m (%.3f)' % (succ, total, rate))
 ok = complete and rate >= a.min_succ

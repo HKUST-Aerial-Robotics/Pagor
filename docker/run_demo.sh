@@ -10,6 +10,7 @@ source /catkin_ws/devel/setup.bash
 PKG=$(rospack find pagor)
 DATA_DIR=${DATA_DIR:-/data}
 SEQS=${SEQS:-"00 05 06 07 08"}
+read -r -a sequences <<< "$SEQS"
 DOWNSAMPLE=${DOWNSAMPLE:-100}
 CONFIG=${CONFIG:-pagor.yaml}
 MIN_SUCC=${MIN_SUCC:-0.5}
@@ -23,7 +24,7 @@ for s in 00 05 06 07 08; do
     done
 done
 mkdir -p "$WORK/split"
-for s in $SEQS; do
+for s in "${sequences[@]}"; do
     cp "$PKG/data_split/kitti/kitti${s}_10to15.txt" "$WORK/split/"
 done
 SPLIT_REL=$(realpath --relative-to="$PKG" "$WORK/split")
@@ -35,4 +36,4 @@ CONFIG_REL=$(realpath --relative-to="$PKG/configs" "$WORK/$CONFIG")
 echo "[demo] config=$CONFIG seqs=\"$SEQS\" downsample=$DOWNSAMPLE data=$DATA_DIR out=$OUT_DIR"
 cd "$PKG"
 /catkin_ws/devel/lib/pagor/kitti_bm "$CONFIG_REL" "$DOWNSAMPLE" 2>&1 | tee "$OUT_DIR/kitti_bm.log"
-python3 "$PKG/docker/summarize.py" "$OUT_DIR/kitti_bm.log" --min-succ "$MIN_SUCC"
+python3 "$PKG/docker/summarize.py" "$OUT_DIR/kitti_bm.log" --min-succ "$MIN_SUCC" --seqs "${sequences[@]}"
